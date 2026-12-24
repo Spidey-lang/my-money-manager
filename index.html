@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Money Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-content">
+        <div>
+            <h1>My Money Manager</h1>
+            <p>Take control of your money.</p>
+        </div>
+        <div class="header-actions">
+            <div class="header-icon">₹</div>
+            <details class="app-menu">
+                <summary aria-label="More options" title="More options">⋮</summary>
+                <div class="app-menu-panel">
+                    <h3>More options</h3>
+                    <button type="button" class="menu-option" id="openBackupMenu">
+                        <span>⇧</span>
+                        <span>Data Backup &amp; Restore</span>
+                    </button>
+                    <button type="button" class="menu-option" id="openNotificationsMenu">
+                        <span>♧</span>
+                        <span>Enable Notifications</span>
+                    </button>
+                </div>
+            </details>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <nav class="main-navigation" aria-label="Main sections">
+        <button type="button" class="nav-tab active" data-section="givenSection" aria-current="page">
+            ↗ Given Money
+        </button>
+        <button type="button" class="nav-tab" data-section="takenSection">
+            ↙ Taken Money
+        </button>
+        <button type="button" class="nav-tab" data-section="transactionsSection">
+            ↔ Transactions
+        </button>
+        <button type="button" class="nav-tab" data-section="notesSection">
+            ▤ Notes
+        </button>
+    </nav>
+
+    <!-- GIVEN MONEY -->
+    <section id="givenSection" class="tab-section active">
+
+        <section class="dashboard-section">
+            <h2>Dashboard</h2>
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <p>Total to Receive</p>
+                    <h2 id="totalReceive">₹0.00</h2>
+                </div>
+                <div class="dashboard-card">
+                    <p>Total to Give</p>
+                    <h2 id="totalGive">₹0.00</h2>
+                </div>
+                <div class="dashboard-card">
+                    <p>Upcoming Payments</p>
+                    <h2 id="upcomingPayments">0</h2>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-card full-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Given Money</h2>
+                    <p>Money you have lent to others and expect to receive.</p>
+                </div>
+            </div>
+            <button type="button" class="primary-btn" id="addLentBtn">
+                + Add Money Lent
+            </button>
+            <div id="lentList" class="record-list">
+                <p>No money lent records yet.</p>
+            </div>
+        </section>
+
+        <section class="section-card full-section">
+            <h2>Upcoming Payment Reminders</h2>
+            <div id="reminderList" class="record-list">
+                <p>No upcoming reminders.</p>
+            </div>
+        </section>
+
+    </section>
+
+    <!-- TAKEN MONEY -->
+    <section id="takenSection" class="tab-section" hidden>
+        <div class="section-card full-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Taken Money</h2>
+                    <p>Money you have borrowed and need to repay.</p>
+                </div>
+            </div>
+            <button type="button" class="primary-btn" id="addGiveBtn">
+                + Add Taken Money
+            </button>
+            <div id="giveList" class="record-list">
+                <p>No borrowed money records yet.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section id="transactionsSection" class="tab-section" hidden>
+        <div class="section-card full-section">
+            <h2>Transaction History</h2>
+            <p class="section-description">
+                View all your money transactions in one place.
+            </p>
+            <div id="transactionList">
+                <p>No transactions yet.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- NOTES -->
+    
+<!-- NOTES -->
+<section id="notesSection" class="tab-section" hidden>
+    <div class="section-card full-section">
+        <div class="section-heading">
+            <div>
+                <h2>My Notes</h2>
+                <p>Keep important things you don't want to forget.</p>
+            </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="addNoteBtn">
+            + Create New Note
+        </button>
+
+        <div id="notesList" class="record-list">
+            <p>No notes yet. Create your first note!</p>
+        </div>
+    </div>
+
+    <div class="section-card full-section">
+        <h2>Note Reminders</h2>
+        <p>Important dates detected in your notes.</p>
+        <div id="noteReminderList" class="record-list">
+            <p>No note reminders yet.</p>
+        </div>
+    </div>
+</section>
+
+
+</main>
+
+<!-- SETTINGS -->
+<dialog id="settingsDialog" class="app-dialog settings-dialog">
+    <div class="dialog-header">
+        <div>
+            <h2>App Settings</h2>
+            <p>Backup your data and manage notifications.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeSettingsBtn">&times;</button>
+    </div>
+
+    <section class="settings-group" id="backupSettings">
+        <h3>Data Backup &amp; Restore</h3>
+        <p class="section-description">Keep your financial records safe.</p>
+        <div class="backup-actions">
+            <button type="button" class="primary-btn" id="downloadBackupBtn">
+                Download Backup
+            </button>
+            <button type="button" class="secondary-btn" id="restoreBackupBtn">
+                Restore Backup
+            </button>
+            <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
+        </div>
+        <p id="backupStatus" aria-live="polite"></p>
+    </section>
+
+    <section class="settings-group" id="notificationSettings">
+        <h3>Notifications</h3>
+        <p class="section-description">Allow browser notifications for payment reminders.</p>
+        <button type="button" class="primary-btn" id="enableNotificationsBtn">
+            Enable Browser Notifications
+        </button>
+        <p id="notificationStatus" aria-live="polite"></p>
+    </section>
+</dialog>
+
+<!-- ADD MONEY LENT -->
+<dialog id="lentDialog" class="app-dialog">
+    <div class="dialog-header">
+        <div>
+            <h2>Add Money Lent</h2>
+            <p>Enter the details of the money you gave.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeLentBtn">&times;</button>
+    </div>
+
+    <form id="lentForm">
+        <div class="form-group">
+            <label for="lentName">Person Name</label>
+            <input type="text" id="lentName" placeholder="Enter person's name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="lentAmount">Principal Amount (₹)</label>
+            <input type="number" id="lentAmount" placeholder="Enter amount" min="0.01" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+            <label for="lentDate">Date Money Given</label>
+            <input type="date" id="lentDate" required>
+        </div>
+
+        <div class="form-group">
+            <label for="interestFrequency">Interest Frequency</label>
+            <select id="interestFrequency" required>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly" selected>Monthly</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="interestAmount">Fixed Interest Amount (₹ per selected period)</label>
+            <input type="number" id="interestAmount" placeholder="Example: 500" min="0" step="0.01" required>
+            <small>Enter the fixed amount charged per day, week or month.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="lentDeadline">Repayment Deadline</label>
+            <input type="date" id="lentDeadline" required>
+        </div>
+
+        <div class="dialog-actions">
+            <button type="button" class="secondary-btn" onclick="document.getElementById('lentDialog').close()">Cancel</button>
+            <button type="submit" class="primary-btn">Save Money Lent</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- ADD TAKEN MONEY -->
+<dialog id="giveDialog" class="app-dialog">
+    <div class="dialog-header">
+        <div>
+            <h2>Add Taken Money</h2>
+            <p>Enter the amount you borrowed.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeGiveBtn">&times;</button>
+    </div>
+
+    <form id="giveForm">
+        <div class="form-group">
+            <label for="giveName">Person Name</label>
+            <input type="text" id="giveName" placeholder="Enter person's name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="giveAmount">Total Amount (₹)</label>
+            <input type="number" id="giveAmount" placeholder="Enter total amount" min="0.01" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+            <label for="giveDate">Date Recorded</label>
+            <input type="date" id="giveDate" required>
+        </div>
+
+        <div class="form-group">
+            <label for="giveDeadline">Due Date</label>
+            <input type="date" id="giveDeadline" required>
+        </div>
+
+        <div class="form-group">
+            <label for="givePaid">Already Paid (₹)</label>
+            <input type="number" id="givePaid" value="0" min="0" step="0.01" required>
+        </div>
+
+        <div class="dialog-actions">
+            <button type="button" class="secondary-btn" onclick="document.getElementById('giveDialog').close()">Cancel</button>
+            <button type="submit" class="primary-btn">Save Taken Money</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- RECORD REPAYMENT -->
+<dialog id="repaymentDialog" class="app-dialog">
+    <div class="dialog-header">
+        <div>
+            <h2>Record Repayment</h2>
+            <p id="repaymentPerson">Enter repayment details.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeRepaymentBtn">&times;</button>
+    </div>
+
+    <form id="repaymentForm">
+        <div class="form-group">
+            <label for="repaymentAmount">Amount Received (₹)</label>
+            <input type="number" id="repaymentAmount" placeholder="Enter amount received" min="0.01" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label for="repaymentDate">Repayment Date</label>
+            <input type="date" id="repaymentDate" required>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="secondary-btn" onclick="document.getElementById('repaymentDialog').close()">Cancel</button>
+            <button type="submit" class="primary-btn">Save Repayment</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- RECORD PAYMENT -->
+<dialog id="givePaymentDialog" class="app-dialog">
+    <div class="dialog-header">
+        <div>
+            <h2>Record Payment</h2>
+            <p id="givePaymentPerson">Enter payment details.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeGivePaymentBtn">&times;</button>
+    </div>
+
+    <form id="givePaymentForm">
+        <div class="form-group">
+            <label for="givePaymentAmount">Amount Paid (₹)</label>
+            <input type="number" id="givePaymentAmount" placeholder="Enter amount paid" min="0.01" step="0.01" required>
+        </div>
+        <div class="form-group">
+            <label for="givePaymentDate">Payment Date</label>
+            <input type="date" id="givePaymentDate" required>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="secondary-btn" onclick="document.getElementById('givePaymentDialog').close()">Cancel</button>
+            <button type="submit" class="primary-btn">Save Payment</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- PERSON ACCOUNT DETAILS -->
+<dialog id="personDetailsDialog" class="app-dialog detail-dialog">
+    <div class="chat-header">
+        <button type="button" class="chat-back-btn" id="closePersonDetailsBtn" aria-label="Back">←</button>
+        <div class="chat-avatar" id="personAvatar">P</div>
+        <div class="chat-heading">
+            <h2 id="personDetailsTitle">Person</h2>
+            <p id="personDetailsSubtitle">Account details</p>
+        </div>
+        <button type="button" class="close-btn" id="closePersonDetailsX" aria-label="Close">&times;</button>
+    </div>
+    <div id="personDetailsContent" class="chat-body"></div>
+</dialog>
+
+<!-- NOTE VIEWER -->
+<dialog id="noteViewDialog" class="app-dialog detail-dialog note-view-dialog">
+    <div class="chat-header">
+        <button type="button" class="chat-back-btn" id="closeNoteViewBtn" aria-label="Back">←</button>
+        <div class="chat-avatar note-avatar">✎</div>
+        <div class="chat-heading">
+            <h2 id="noteViewTitle">Note</h2>
+            <p>My Notes</p>
+        </div>
+        <button type="button" class="close-btn" id="closeNoteViewX" aria-label="Close">&times;</button>
+    </div>
+    <div id="noteViewContent" class="chat-body"></div>
+</dialog>
+
+<!-- NOTE EDITOR -->
+<dialog id="noteDialog" class="app-dialog">
+    <div class="dialog-header">
+        <div>
+            <h2 id="noteDialogTitle">Create New Note</h2>
+            <p>Write down something important.</p>
+        </div>
+        <button type="button" class="close-btn" id="closeNoteBtn">&times;</button>
+    </div>
+
+    <form id="noteForm">
+        <input type="hidden" id="noteId">
+
+        <div class="form-group">
+            <label for="noteTitle">Note Title</label>
+            <input
+                type="text"
+                id="noteTitle"
+                placeholder="Example: College Fees"
+                maxlength="100"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="noteContent">Description</label>
+            <textarea
+                id="noteContent"
+                rows="6"
+                placeholder="Write your note here...&#10;&#10;Example: Pay college fees by 25 December 2026."
+                required
+            ></textarea>
+            <small>
+                If you mention a date, the app will ask whether you want a reminder.
+            </small>
+        </div>
+
+        <div class="dialog-actions">
+            <button type="button" class="secondary-btn"
+                onclick="document.getElementById('noteDialog').close()">
+                Cancel
+            </button>
+            <button type="submit" class="primary-btn">
+                Save Note
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<footer class="footer">
+    <p>My Money Manager &copy; 2026 | Manage your money wisely.</p>
+</footer>
+
+</body>
+</html>
